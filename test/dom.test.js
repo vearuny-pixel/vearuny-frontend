@@ -123,3 +123,11 @@ test('changing to a special location refreshes the quote and total',async()=>{
  const calls=p.calls.filter(c=>c.url.endsWith('/quote'));assert.equal(JSON.parse(calls.at(-1).options.body).commune,'Kamboul');
  }finally{p.dom.window.close()}
 });
+
+test('unsupported API locations map to clear bilingual errors without exposing server text',async()=>{
+ const p=await page();try {
+ p.w.eval("setLanguage('en')");assert.match(p.w.eval("customerError({status:400,message:'Unsupported delivery district'})"),/supported district and commune/);
+ assert.doesNotMatch(p.w.eval("customerError({status:400,message:'private server detail'})"),/private/);
+ p.w.eval("setLanguage('kh')");assert.match(p.w.eval("customerError({status:400,message:'Unsupported delivery commune for district'})"),/សង្កាត់/);
+ }finally{p.dom.window.close()}
+});

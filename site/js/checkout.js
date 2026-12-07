@@ -433,6 +433,7 @@
         const showAlert = message => { const status=document.getElementById('checkout-status'); status.textContent=message; status.scrollIntoView({block:'nearest'}); };
         const customerError = error => {
             const status=Number(error?.status || 0);
+            if ((status===400 || status===422) && ['Unsupported delivery district','Unsupported delivery commune for district','Delivery requires district, commune and address'].includes(error?.message)) return currentLanguage==='kh'?'សូមជ្រើសរើសខណ្ឌ សង្កាត់ និងបំពេញអាសយដ្ឋានដឹកជញ្ជូនដែលមានសេវា។':'Please select a supported district and commune and enter a delivery address.';
             if (status===400 || status===422) return currentLanguage==='kh'?'សូមពិនិត្យព័ត៌មានកម្ម៉ង់របស់អ្នក។':'Please check your order details.';
             if (status===409) return currentLanguage==='kh'?'កម្ម៉ង់នេះកំពុងដំណើរការ។ សូមព្យាយាមម្ដងទៀត។':'This order is already being processed. Please try again.';
             if (status===429) return currentLanguage==='kh'?'សូមរង់ចាំបន្តិច ហើយព្យាយាមម្ដងទៀត។':'Please wait a moment and try again.';
@@ -660,6 +661,7 @@
         let latestQuote = null;
         let quoteLoading = false;
         let quoteError = false;
+        let quoteErrorMessage = '';
         let currentQuoteKey = '';
         const pricingKey=()=>{
             const quantity=Number(document.getElementById('quantity').value);
@@ -670,7 +672,7 @@
         const setQuoteLoading = loading => {
             quoteLoading=loading;
             const state=document.getElementById('quote-state');
-            if(state) { state.textContent=loading ? (currentLanguage==='kh'?'កំពុងគណនាតម្លៃ…':'Calculating…') : quoteError ? (currentLanguage==='kh'?'មិនអាចគណនាតម្លៃបាន សូមព្យាយាមម្ដងទៀត':'Unable to calculate the price. Please try again.') : ''; state.classList.toggle('is-loading',loading); }
+            if(state) { state.textContent=loading ? (currentLanguage==='kh'?'កំពុងគណនាតម្លៃ…':'Calculating…') : quoteError ? (quoteErrorMessage || (currentLanguage==='kh'?'មិនអាចគណនាតម្លៃបាន សូមព្យាយាមម្ដងទៀត':'Unable to calculate the price. Please try again.')) : ''; state.classList.toggle('is-loading',loading); }
             refreshCheckoutState();
         };
         const renderQuote = quote => {
@@ -708,6 +710,7 @@
                 } catch(error) {
                     if(sequence===quoteSequence) {
                         latestQuote=null; quoteError=true;
+                        quoteErrorMessage=Number(error?.status)===400 ? customerError(error) : '';
                         document.getElementById('summary-total-cost').textContent='—';
                         document.getElementById('quote-state').textContent=currentLanguage==='kh'?'មិនអាចគណនាតម្លៃបាន សូមព្យាយាមម្ដងទៀត':'Unable to calculate the price. Please try again.';
                         document.getElementById('quote-retry-btn').textContent=currentLanguage==='kh'?'ព្យាយាមម្ដងទៀត':'Try again';
