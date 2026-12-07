@@ -48,7 +48,7 @@ def local_state(expected_head):
     head = run(['git', 'rev-parse', 'HEAD'])
     require(head == expected_head, 'HEAD does not match expected release commit')
     status = run(['git', 'status', '--porcelain=v1', '--untracked-files=all'])
-    require(status in ('', '?? firepit-log.txt'), 'Dirty worktree')
+    require(status == '', 'Dirty worktree')
     config = json.loads((ROOT / 'firebase.json').read_text())
     require(json.loads((ROOT / '.firebaserc').read_text()) == {'projects': {'default': 'vearuny'}}, 'Wrong project')
     require(config.get('hosting', {}).get('site') == 'vearuny', 'Wrong Hosting site')
@@ -97,11 +97,29 @@ def release_tests():
     run([sys.executable, '-B', 'test/nginx-release.test.py'])
 
 
+def release_evidence(environment):
+    """Fail closed unless the reviewed API contract and build evidence pass."""
+    api = environment.get('VEARUNY_RELEASE_API_CANDIDATE', '')
+    manifest = environment.get('VEARUNY_RELEASE_MANIFEST', '')
+    observed = environment.get('VEARUNY_RELEASE_OBSERVED', '')
+    require(all((api, manifest, observed)), 'Release evidence and API candidate are required')
+    api_root = Path(api).resolve(strict=True)
+    data = json.loads(Path(observed).read_text())
+    require(Path(data.get('repository', '')).resolve() == api_root, 'Evidence repository does not match API candidate')
+    require(Path(data.get('frontendCandidate', '')).resolve() == (ROOT / 'site').resolve(), 'Evidence frontend does not match candidate')
+    gate = api_root / 'scripts/release/contract-gate.js'
+    provenance = api_root / 'scripts/release/provenance.js'
+    require(gate.is_file() and provenance.is_file(), 'Reviewed release gate tools are missing')
+    subprocess.check_output(['node', str(gate), str(api_root), str(ROOT)], cwd=ROOT, text=True)
+    subprocess.check_output(['node', str(provenance), 'verify', str(Path(manifest).resolve()), str(Path(observed).resolve())], cwd=ROOT, text=True)
+
+
 def hook_check(args, environment):
     authorization(environment, environment.get('VEARUNY_PRODUCTION_CONFIRMATION'))
     require(args == command()[1:], 'Only the fixed production Hosting command is allowed')
     require(environment.get('GCLOUD_PROJECT') == 'vearuny', 'Wrong project')
     local_state(environment.get('VEARUNY_PRODUCTION_EXPECTED_HEAD', ''))
+    release_evidence(environment)
     # Tests invoke this guard; only the wrapper may run the release test suite.
     # Recheck local and LIVE state before upload without recursing into tests.
     live_state()
@@ -115,9 +133,11 @@ def main(argv=None):
     options = parser.parse_args(argv)
     authorization(os.environ, options.confirm)
     head = local_state(options.expected_head)
+    release_evidence(os.environ)
     release_tests()
     version, digest = live_state()
     local_state(options.expected_head)
+    release_evidence(os.environ)
     print(json.dumps({'HEAD': head, 'appAssetCheckpoint': CHECKPOINT,
                       'liveVersion': version, 'liveHtmlSha256': digest,
                       'rollbackVersion': LIVE_VERSION, 'command': shlex.join(command()),
