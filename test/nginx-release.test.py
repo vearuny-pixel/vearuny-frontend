@@ -6,6 +6,7 @@ from pathlib import Path
 import tempfile
 import tarfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('stage_nginx_release', ROOT / 'scripts/stage-nginx-release.py')
@@ -102,6 +103,47 @@ class NginxReleaseStagingTests(unittest.TestCase):
                     stager.stage_archive(archive, temporary, destination)
                 self.assertFalse(destination.exists())
                 self.assertFalse(temporary.exists())
+
+    def test_staging_cli_refuses_missing_or_mismatched_evidence(self):
+        with self.assertRaises(SystemExit):
+            stager.main(['--archive', 'x', '--temporary', 'x', '--destination', 'x'])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            observed = root / 'observed.json'
+            observed.write_text('{"repository":"/not-the-candidate"}')
+            args = ['--archive', 'x', '--temporary', 'x', '--destination', 'x',
+                    '--manifest', 'x', '--api-candidate', tmp, '--frontend-candidate', tmp,
+                    '--release-manifest', 'x', '--observed', str(observed)]
+            with self.assertRaisesRegex(ValueError, 'API candidate mismatch'):
+                stager.main(args)
+
+
+    def test_staging_cli_requires_both_checks_before_staging(self):
+        import json
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            api, frontend, nginx = root / 'api', root / 'frontend', root / 'nginx'
+            (api / 'scripts/release').mkdir(parents=True)
+            for name in ('contract-gate.js', 'provenance.js'):
+                (api / 'scripts/release' / name).write_text('// fixture')
+            (frontend / 'site').mkdir(parents=True)
+            (nginx / 'site').mkdir(parents=True)
+            observed = root / 'observed.json'
+            observed.write_text(json.dumps({'repository':str(api), 'frontendCandidate':str(frontend / 'site'),
+                                            'nginxCandidate':str(nginx / 'site'), 'frontendCommit':'a'*40}))
+            args = ['--archive', 'archive', '--temporary', 'temp', '--destination', 'dest', '--manifest', 'manifest',
+                    '--api-candidate', str(api), '--frontend-candidate', str(frontend),
+                    '--release-manifest', str(observed), '--observed', str(observed)]
+            def command(cmd, **kwargs):
+                if cmd[0]=='git': return 'a'*40 if 'rev-parse' in cmd else ''
+                return '{}'
+            with patch.object(stager, 'audit_tree') as audit, patch.object(stager, 'stage_archive') as stage, \
+                 patch.object(stager.subprocess, 'check_output', side_effect=command) as checks:
+                stager.main(args)
+                audit.assert_called_once()
+                stage.assert_called_once()
+                self.assertEqual(checks.call_count, 4)
+
 
 
 if __name__ == '__main__':
