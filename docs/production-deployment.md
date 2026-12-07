@@ -149,3 +149,9 @@ python3 -B test/firebase-deploy-guard.test.py
 python3 -B test/production-deploy-guard.test.py
 python3 -B test/nginx-release.test.py
 ```
+
+### Additional candidate evidence gate
+
+The production wrapper and Firebase predeploy hook require an independently reviewed API candidate containing `scripts/release/contract-gate.js` and `scripts/release/provenance.js`. Supply `VEARUNY_RELEASE_API_CANDIDATE`, `VEARUNY_RELEASE_MANIFEST`, and `VEARUNY_RELEASE_OBSERVED` to the future release process. The observed evidence must name that exact API candidate and this frontend's `site` directory; both candidate contract and provenance checks run before upload and are rechecked in the hook. Dirty worktrees, including untracked log files, are refused. See the API candidate's `docs/release-provenance.md` for fields, trust boundaries and migration/rollback requirements. These checks do not themselves authorize or perform a release.
+
+The historic checkpoint and LIVE pins elsewhere in this document and script are not evidence of current production state. Reconcile and deliberately review them before any later release.
