@@ -1,0 +1,378 @@
+{
+  "province": {
+    "en": "Kandal",
+    "kh": "ខេត្តកណ្ដាល",
+    "code": "08"
+  },
+  "taKhmau": {
+    "districtCode": "0811",
+    "communes": {
+      "districts": {
+        "en": "Ta Khmao",
+        "kh": "តាខ្មៅ"
+      },
+      "communes": {
+        "en": [
+          "Doeum Mien",
+          "Kampong Samnanh",
+          "Kaoh Anlong Chen",
+          "Prek Ho",
+          "Prek Ruessey",
+          "Roka Khpuos",
+          "Settak Bou",
+          "Svay Rolum",
+          "Ta Kdol",
+          "Ta Khmao"
+        ],
+        "kh": [
+          "កោះអន្លង់ចិន",
+          "កំពង់សំណាញ់",
+          "ដើមមៀន",
+          "តាក្ដុល",
+          "តាខ្មៅ",
+          "ព្រែកហូរ",
+          "ព្រែកឫស្សី",
+          "រកាខ្ពស់",
+          "សិត្បូ",
+          "ស្វាយរលំ"
+        ]
+      }
+    }
+  },
+  "records": [
+    {
+      "districts": {
+        "en": "Boeng Keng Kang",
+        "kh": "បឹងកេងកង"
+      },
+      "communes": {
+        "en": [
+          "BKK 1",
+          "BKK 2",
+          "BKK 3",
+          "Olympic",
+          "Tumnob Tuek",
+          "Tuol Svay Prey 1",
+          "Tuol Svay Prey 2"
+        ],
+        "kh": [
+          "ទួលស្វាយព្រៃទី១",
+          "ទួលស្វាយព្រៃទី២",
+          "ទំនប់ទឹក",
+          "បឹងកេងកងទី១",
+          "បឹងកេងកងទី២",
+          "បឹងកេងកងទី៣",
+          "អូរឡាំពិក"
+        ]
+      }
+    },
+    {
+      "districts": {
+        "en": "Chamkarmon",
+        "kh": "ចំការមន"
+      },
+      "communes": {
+        "en": [
+          "Boeng Trabaek",
+          "Phsar Daeum Thkov",
+          "Tonle Basak",
+          "Tuol Tumpung 1",
+          "Tuol Tumpung 2"
+        ],
+        "kh": [
+          "ទន្លេបាសាក់",
+          "ទួលទំពូងទី១",
+          "ទួលទំពូងទី២",
+          "បឹងត្របែក",
+          "ផ្សារដើមថ្កូវ"
+        ]
+      }
+    },
+    {
+      "districts": {
+        "en": "Chbar Ampov",
+        "kh": "ច្បារអំពៅ"
+      },
+      "communes": {
+        "en": [
+          "Chbar Ampov 1",
+          "Chbar Ampov 2",
+          "Nirouth",
+          "Preaek Aeng",
+          "Preaek Thmei",
+          "Veal Sbov"
+        ],
+        "kh": [
+          "ច្បារអំពៅទី១",
+          "ច្បារអំពៅទី២",
+          "និរោធ",
+          "ព្រែកថ្មី",
+          "ព្រែកឯង",
+          "វាលស្បូវ"
+        ]
+      }
+    },
+    {
+      "districts": {
+        "en": "Chroy Changvar",
+        "kh": "ជ្រោយចង្វារ"
+      },
+      "communes": {
+        "en": [
+          "Chroy Changvar",
+          "Preaek Lieb"
+        ],
+        "kh": [
+          "ជ្រោយចង្វារ",
+          "ព្រែកលៀប"
+        ]
+      }
+    },
+    {
+      "districts": {
+        "en": "Daun Penh",
+        "kh": "ដូនពេញ"
+      },
+      "communes": {
+        "en": [
+          "Boeng Prolit",
+          "Boeng Reang",
+          "Chakto Mukh",
+          "Chey Chumneah",
+          "Phsar Kandal 1",
+          "Phsar Kandal 2",
+          "Phsar Thmei 1",
+          "Phsar Thmei 2",
+          "Phsar Thmei 3",
+          "Srah Chak",
+          "Wat Phnom"
+        ],
+        "kh": [
+          "ចតុមុខ",
+          "ជ័យជំនះ",
+          "បឹងព្រលឹត",
+          "បឹងរាំង",
+          "ផ្សារកណ្ដាលទី១",
+          "ផ្សារកណ្ដាលទី២",
+          "ផ្សារថ្មីទី១",
+          "ផ្សារថ្មីទី២",
+          "ផ្សារថ្មីទី៣",
+          "វត្តភ្នំ",
+          "ស្រះចក"
+        ]
+      }
+    },
+    {
+      "districts": {
+        "en": "Meanchey",
+        "kh": "មានជ័យ"
+      },
+      "communes": {
+        "en": [
+          "Boeng Tumpun 1",
+          "Boeng Tumpun 2",
+          "Chak Angre Kraom",
+          "Chak Angre Leu",
+          "Stung Meanchey 1",
+          "Stung Meanchey 2",
+          "Stung Meanchey 3"
+        ],
+        "kh": [
+          "ចាក់អង្រែក្រោម",
+          "ចាក់អង្រែលើ",
+          "បឹងទំពុនទី១",
+          "បឹងទំពុនទី២",
+          "ស្ទឹងមានជ័យទី១",
+          "ស្ទឹងមានជ័យទី២",
+          "ស្ទឹងមានជ័យទី៣"
+        ]
+      }
+    },
+    {
+      "districts": {
+        "en": "Por Senchey",
+        "kh": "ពោធិ៍សែនជ័យ"
+      },
+      "communes": {
+        "en": [
+          "Boeng Thum",
+          "Chaom Chau 1",
+          "Chaom Chau 2",
+          "Chaom Chau 3",
+          "Kakab 1",
+          "Kakab 2",
+          "Kamboul",
+          "Kantaok",
+          "Ovlork",
+          "Phleung Chheh Roteh",
+          "Plea",
+          "Samraong Kraom",
+          "Snaor",
+          "Trapeang Krasang"
+        ],
+        "kh": [
+          "កន្ទោក",
+          "កាកាបទី១",
+          "កាកាបទី២",
+          "កំបូល",
+          "ចោមចៅទី១",
+          "ចោមចៅទី២",
+          "ចោមចៅទី៣",
+          "ត្រពាំងក្រសាំង",
+          "បឹងធំ",
+          "ព្នាកា",
+          "ភ្លើងឆេះរទេះ",
+          "សំរោងក្រោម",
+          "ស្នោរ",
+          "ឪឡោក"
+        ]
+      }
+    },
+    {
+      "districts": {
+        "en": "7 Makara",
+        "kh": "៧ មករា"
+      },
+      "communes": {
+        "en": [
+          "Boeung Prolit",
+          "Mittapheap",
+          "Monorom",
+          "Orussey 1",
+          "Orussey 2",
+          "Orussey 3",
+          "Orussey 4",
+          "Veal Vong"
+        ],
+        "kh": [
+          "បឹងព្រលិត",
+          "មនោរម្យ",
+          "មិត្តភាព",
+          "វាលវង់",
+          "អូរឫស្សីទី១",
+          "អូរឫស្សីទី២",
+          "អូរឫស្សីទី៣",
+          "អូរឫស្សីទី៤"
+        ]
+      }
+    },
+    {
+      "districts": {
+        "en": "Russey Keo",
+        "kh": "ឫស្សីកែវ"
+      },
+      "communes": {
+        "en": [
+          "Chrang Chamreh 1",
+          "Chrang Chamreh 2",
+          "Kiloumaetr Lekh Prammuoy",
+          "Russey Keo",
+          "Svay Pak",
+          "Tuol Sangkae 1",
+          "Tuol Sangkae 2"
+        ],
+        "kh": [
+          "គីឡូម៉ែត្រលេខ៦",
+          "ច្រាំងចំរេះទី១",
+          "ច្រាំងចំរេះទី២",
+          "ទួលសង្កែទី១",
+          "ទួលសង្កែទី២",
+          "ស្វាយប៉ាក",
+          "ឫស្សីកែវ"
+        ]
+      }
+    },
+    {
+      "districts": {
+        "en": "Sen Sok",
+        "kh": "សែនសុខ"
+      },
+      "communes": {
+        "en": [
+          "Khmuonh",
+          "Krang Thnong",
+          "Ou Baek K'am",
+          "Phnom Penh Thmei",
+          "Tuek Thla"
+        ],
+        "kh": [
+          "ក្រាំងធ្នង់",
+          "ឃ្មួញ",
+          "ទឹកថ្លា",
+          "ភ្នំពេញថ្មី",
+          "អូរបែកក្អម"
+        ]
+      }
+    },
+    {
+      "districts": {
+        "en": "Toul Kork",
+        "kh": "ទួលគោក"
+      },
+      "communes": {
+        "en": [
+          "Boeng Kak 1",
+          "Boeng Kak 2",
+          "Boeng Salang",
+          "Phsar Depo 1",
+          "Phsar Depo 2",
+          "Phsar Depo 3",
+          "Phsar Doeum Kor",
+          "Tuek L'ak 1",
+          "Tuek L'ak 2",
+          "Tuek L'ak 3"
+        ],
+        "kh": [
+          "ទឹកល្អក់ទី១",
+          "ទឹកល្អក់ទី២",
+          "ទឹកល្អក់ទី៣",
+          "បឹងកក់ទី១",
+          "បឹងកក់ទី២",
+          "បឹងសាឡាង",
+          "ផ្សារដើមគរ",
+          "ផ្សារដេប៉ូទី១",
+          "ផ្សារដេប៉ូទី២",
+          "ផ្សារដេប៉ូទី៣"
+        ]
+      }
+    },
+    {
+      "districts": {
+        "en": "Ta Khmao",
+        "kh": "តាខ្មៅ"
+      },
+      "communes": {
+        "en": [
+          "Doeum Mien",
+          "Kampong Samnanh",
+          "Kaoh Anlong Chen",
+          "Prek Ho",
+          "Prek Ruessey",
+          "Roka Khpuos",
+          "Settak Bou",
+          "Svay Rolum",
+          "Ta Kdol",
+          "Ta Khmao"
+        ],
+        "kh": [
+          "កោះអន្លង់ចិន",
+          "កំពង់សំណាញ់",
+          "ដើមមៀន",
+          "តាក្ដុល",
+          "តាខ្មៅ",
+          "ព្រែកហូរ",
+          "ព្រែកឫស្សី",
+          "រកាខ្ពស់",
+          "សិត្បូ",
+          "ស្វាយរលំ"
+        ]
+      }
+    }
+  ],
+  "feePolicy": {
+    "currency": "USD",
+    "defaultCents": 0,
+    "specialCents": 200,
+    "exchangeRateKhrPerUsd": 4000
+  }
+}

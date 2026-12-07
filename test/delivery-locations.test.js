@@ -13,9 +13,11 @@ test('delivery locations remove only the requested entries and add Ta Khmao bili
   const baseline=JSON.parse(readFileSync('test/fixtures/delivery-locations-origin-main.json','utf8'));
   const actual={en:readLanguage('site/lang-en.js').en,kh:readLanguage('site/lang-kh.js').kh};
   const expected=structuredClone(baseline);
+  expected.en.district_provinces={'Ta Khmao':'Kandal'};
+  expected.kh.district_provinces={'តាខ្មៅ':'កណ្ដាល'};
   const removed={
-    en:{'Chbar Ampov':['Preaek Pra','Kbal Kaoh'],'Chroy Changvar':['Kaoh Dach','Bak Khaeng','Preaek Ta Sek'],'Por Senchey':['Kamboul']},
-    kh:{'ច្បារអំពៅ':['ព្រែកប្រា','ក្បាលកោះ'],'ជ្រោយចង្វារ':['កោះដាច់','បាក់ខែង','ព្រែកតាសេក'],'ពោធិ៍សែនជ័យ':['កំបូល']},
+    en:{'Chbar Ampov':['Preaek Pra','Kbal Kaoh'],'Chroy Changvar':['Kaoh Dach','Bak Khaeng','Preaek Ta Sek']},
+    kh:{'ច្បារអំពៅ':['ព្រែកប្រា','ក្បាលកោះ'],'ជ្រោយចង្វារ':['កោះដាច់','បាក់ខែង','ព្រែកតាសេក']},
   };
   const taKhmau={
     en:{district:'Ta Khmao',communes:['Ta Kdol','Prek Ruessey','Doeum Mien','Ta Khmao','Prek Ho','Kampong Samnanh','Svay Rolum','Kaoh Anlong Chen','Settak Bou','Roka Khpuos']},
@@ -29,4 +31,15 @@ test('delivery locations remove only the requested entries and add Ta Khmao bili
     expected[lang].communes[taKhmau[lang].district]=[...taKhmau[lang].communes].sort();
   }
   assert.deepEqual(actual,expected);
+});
+
+test('frontend locations match the reviewed API contract in both languages',()=>{
+  const contract=JSON.parse(readFileSync('test/fixtures/api-delivery-contract.json','utf8'));
+  assert.deepEqual(contract.feePolicy,{currency:'USD',defaultCents:0,specialCents:200,exchangeRateKhrPerUsd:4000});
+  for(const lang of ['en','kh']) {
+    const actual=readLanguage(`site/lang-${lang}.js`)[lang];
+    assert.deepEqual([...actual.districts].sort(),contract.records.map(x=>x.districts[lang]).sort());
+    for(const record of contract.records)
+      assert.deepEqual([...actual.communes[record.districts[lang]]].sort(),[...record.communes[lang]].sort());
+  }
 });
