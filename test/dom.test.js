@@ -25,7 +25,7 @@ async function page({failCatalog=false,failOrder=false,delayOrder=false,saved}={
   calls.push({url,options});const key=url.split('/').pop();
   if(['plans','packages','addons'].includes(key)){if(failCatalog)throw Error('offline');return send({status:'OK',[key]:catalog[key]})}
   if(key==='customers')return send({status:'OK',customer:{id:777}});
-  if(key==='quote')return send({status:'OK',quote:{meal_plan_id:1,plan_code:'WEEKLY',currency:'USD',base_amount:'91.23',discount_amount:'7.89',discount_rule:'new_subscriber',discount_percentage:8,addon_total:'12.34',delivery_fee:'0.00',total_amount:'95.68',items:JSON.parse(options.body).items.map(i=>({package_id:i.package_id,package_code:'F',package_name:'High-Protein Salad',quantity:i.quantity,base_amount:'91.23',addon_amount:'12.34',total_amount:'95.68',addons:[{id:1,name:'x2 Egg',billable_meal_count:5,total_amount:'12.34'}]}))}});
+  if(key==='quote') {const body=JSON.parse(options.body);const special=['Ta Khmao','តាខ្មៅ'].includes(body.district)||['Kamboul','កំបូល'].includes(body.commune);return send({status:'OK',quote:{meal_plan_id:1,plan_code:'WEEKLY',currency:'USD',base_amount:'91.23',discount_amount:'7.89',discount_rule:'new_subscriber',discount_percentage:8,addon_total:'12.34',delivery_fee:special?'2.00':'0.00',total_amount:special?'97.68':'95.68',items:body.items.map(i=>({package_id:i.package_id,package_code:'F',package_name:'High-Protein Salad',quantity:i.quantity,base_amount:'91.23',addon_amount:'12.34',total_amount:'95.68',addons:[{id:1,name:'x2 Egg',billable_meal_count:5,total_amount:'12.34'}]}))}});}
   if(key==='orders'){
    if(delayOrder)await gate;
    if(failures-- >0)throw Error('lost response');
@@ -44,19 +44,19 @@ async function page({failCatalog=false,failOrder=false,delayOrder=false,saved}={
  const fill=()=>{change('customer_name','DISPOSABLE DOM');change('phone','TEST-DOM');change('subscriber_type','new');const district=get('district');change('district',district.options[1].value);change('commune',get('commune').options[1].value);change('address','Test DOM address');};
  return {dom,w,get,change,submit,fill,calls,errors,release};
 }
-test('actual HTML initializes Khmer catalog; English switch preserves delivery geography and nutrition/menu UI',async()=>{
+test('actual HTML initializes Khmer catalog; language switch requires geography reselection',async()=>{
  const p=await page();try{
  p.fill();await new Promise(resolve=>setTimeout(resolve,350));assert.deepEqual(p.errors,[]);assert.equal(p.get('generate-ticket-btn').disabled,false);assert.equal(p.w.document.querySelector('input[name=method]'),null);assert.equal(p.get('pickup-fields'),null);assert.doesNotMatch(p.w.document.body.textContent,/pickup|មកយក/i);assert.equal(p.w.document.documentElement.lang,'km');
  assert.equal(p.w.document.querySelectorAll('.addon-checkbox').length,4);assert.equal(p.get('discount-row').style.display,'flex');assert.match(p.get('summary-breakdown').textContent,/F/);
  assert.equal(p.get('district').parentElement.classList.contains('hidden'),false);assert.equal(p.get('commune').parentElement.classList.contains('hidden'),false);assert.equal(p.get('address').parentElement.classList.contains('hidden'),false);assert.equal(p.get('address').required,true);const quoteCalls=p.calls.filter(c=>c.url.endsWith('/quote'));assert.ok(quoteCalls.length>0);assert.ok(quoteCalls.every(c=>JSON.parse(c.options.body).fulfillment_method==='delivery'));assert.equal(p.get('district').required,true);assert.equal(p.get('commune').required,true);assert.equal(p.get('address').required,true);assert.equal(p.get('summary-total-cost').textContent,'$95.68');
  const district=p.get('district').options[1].value;p.change('district',district);p.change('commune',p.get('commune').options[1].value);
- p.w.eval("setLanguage('en')");assert.equal(p.get('district').selectedIndex,1);assert.equal(p.get('commune').selectedIndex,1);assert.equal(p.w.document.documentElement.lang,'en');assert.match(p.get('package-buttons').textContent,/\$17.00/);
+ p.w.eval("setLanguage('en')");assert.equal(p.get('district').value,'');assert.equal(p.get('commune').value,'');assert.equal(p.w.document.documentElement.lang,'en');assert.match(p.get('package-buttons').textContent,/\$17.00/);
  await tick();p.w.eval('openNutritionModal()');assert.equal(p.get('nutrition-modal').classList.contains('hidden'),false);assert.ok(p.get('nutrition-content').textContent.length>100);assert.match(p.get('menu-image').src,/assets\/menus/);
  }finally{p.dom.window.close()}
 });
 test('DOM mixed sets, per-item add-ons, pending lock, double click, escaped authoritative receipt and QR',async()=>{
  const p=await page({delayOrder:true});try{
- p.fill();p.w.eval("setLanguage('en')");p.change('quantity','2');p.w.eval('handleQuantityChange()');p.get('diff_packages_check').checked=true;p.w.eval('handleDiffCheck()');
+ p.fill();p.w.eval("setLanguage('en')");p.fill();p.change('quantity','2');p.w.eval('handleQuantityChange()');p.get('diff_packages_check').checked=true;p.w.eval('handleDiffCheck()');
  const extra=p.w.document.querySelector('.additional-pkg-select');extra.value='F';extra.dispatchEvent(new p.w.Event('change'));
  p.w.document.querySelectorAll('.addon-checkbox')[0].click();await tick();p.w.document.querySelectorAll('.addon-checkbox')[7].click();
  p.change('nutrition_notes','NO REAL FOOD');await new Promise(r=>setTimeout(r,350));p.submit();p.submit();await tick();assert.equal(p.get('generate-ticket-btn').disabled,true);assert.match(p.get('generate-ticket-btn').textContent,/Submitting/);assert.equal(p.get('customer_name').disabled,true);
@@ -112,5 +112,14 @@ test('Phase 5H: exact receipt reopens without POST; reset clears completed selec
  p.get('receipt-open-btn').click();assert.equal(p.get('ticket-modal').classList.contains('hidden'),false);assert.equal(p.calls.filter(x=>x.url.endsWith('/orders')).length,posts);
  p.w.eval("setLanguage('en')");p.w.document.querySelector('[data-currency=khr]').click();assert.equal(p.get('qrcode-usd').hidden,true);assert.equal(p.get('qrcode-khr').hidden,false);assert.equal(p.get('payway-link').href,'https://link.payway.com.kh/ra386168n');assert.equal(p.w.document.querySelector('.receipt-more').open,false);
  p.get('close-ticket-modal-btn').click();p.get('new-order-btn').click();assert.equal(p.get('quantity').value,'1');assert.equal(p.w.document.querySelectorAll('.addon-checkbox:checked').length,0);assert.equal(p.get('customer_name').value,'');assert.equal(p.get('ticket-card').textContent,'');assert.equal(p.w.sessionStorage.getItem('vearuny.checkout.v1'),null);
+ }finally{p.dom.window.close()}
+});
+
+test('changing to a special location refreshes the quote and total',async()=>{
+ const p=await page();try {
+ p.w.eval("setLanguage('en')");p.fill();await new Promise(r=>setTimeout(r,350));
+ p.change('district','Por Senchey');p.change('commune','Kamboul');await new Promise(r=>setTimeout(r,350));
+ assert.equal(p.get('summary-delivery-cost').textContent,'$2.00');assert.equal(p.get('summary-total-cost').textContent,'$97.68');
+ const calls=p.calls.filter(c=>c.url.endsWith('/quote'));assert.equal(JSON.parse(calls.at(-1).options.body).commune,'Kamboul');
  }finally{p.dom.window.close()}
 });

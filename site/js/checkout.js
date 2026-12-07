@@ -457,8 +457,12 @@
             if (!translations[lang]) return;
             const previousLanguage=currentLanguage;
             const deliveryTime=document.getElementById('time_slot').value;
-            const districtIndex=DATA[previousLanguage].districts.indexOf(document.getElementById('district').value);
-            const communeIndex=(DATA[previousLanguage].communes[document.getElementById('district').value]||[]).indexOf(document.getElementById('commune').value);
+            // The translated lists are independently sorted; matching their
+            // indexes can silently change the delivery address. Re-select on
+            // a language change until stable bilingual IDs are available.
+            const sameLanguage=lang===previousLanguage;
+            const priorDistrict=sameLanguage?document.getElementById('district').value:'';
+            const priorCommune=sameLanguage?document.getElementById('commune').value:'';
             currentLanguage = lang;
             document.getElementById('customer_name').setAttribute('aria-label',CheckoutAPI.labels[lang].name);
             document.getElementById('phone').setAttribute('aria-label',CheckoutAPI.labels[lang].phone);
@@ -505,10 +509,10 @@
             populateSelect('district', DATA[lang].districts, true, 'select_district_placeholder');
             const districtSelect = document.getElementById('district');
             if (districtSelect?.options?.[0]) districtSelect.options[0].textContent = FRIENDLY_TEXT[lang].districtPlaceholder;
-            if(districtIndex>=0) districtSelect.value=DATA[lang].districts[districtIndex];
+            if(priorDistrict) districtSelect.value=priorDistrict;
             if (districtSelect) updateCommuneOptions(districtSelect.value);
             else updateCommuneOptions();
-            if(communeIndex>=0)document.getElementById('commune').value=DATA[lang].communes[districtSelect.value]?.[communeIndex] || '';
+            if(priorCommune) document.getElementById('commune').value=priorCommune;
 
             populateSelect('time_slot', ['8:00 AM - 10:00 AM', '10:00 AM - 12:00 PM', '3:00 PM - 5:00 PM', '4:00 PM - 6:00 PM']);
             if(deliveryTime)document.getElementById('time_slot').value=deliveryTime;
@@ -660,7 +664,7 @@
         const pricingKey=()=>{
             const quantity=Number(document.getElementById('quantity').value);
             const codes=getOrderedPackages(Number.isInteger(quantity)&&quantity>0&&quantity<=100?quantity:1);
-            return JSON.stringify([document.getElementById('plan_type').value,quantity,codes.map((code,index)=>[code,[...(selectedAddons.get(index)||[])].sort((a,b)=>a-b)]),document.getElementById('subscriber_type').value,document.querySelector('input[name=method]:checked')?.value]);
+            return JSON.stringify([document.getElementById('plan_type').value,quantity,codes.map((code,index)=>[code,[...(selectedAddons.get(index)||[])].sort((a,b)=>a-b)]),document.getElementById('subscriber_type').value,document.getElementById('subscription_number').value,document.querySelector('input[name=method]:checked')?.value,document.getElementById('district').value,document.getElementById('commune').value,document.getElementById('address').value]);
         };
         const money = value => `$${Number(value || 0).toFixed(2)}`;
         const setQuoteLoading = loading => {
@@ -791,11 +795,11 @@
             value('subscription_number',order.previous_subscription_number);value('remark',order.customer_remarks);
             value('address',order.address);
             const originalLang=attempt.customer.language==='KH'?'kh':'en';
-            const districtIndex=DATA[originalLang].districts.indexOf(order.district);
-            value('district',districtIndex>=0?DATA[currentLanguage].districts[districtIndex]:order.district);
+            // Never infer a translated location from independently sorted lists.
+            // The saved attempt remains the immutable source for exact retries.
+            value('district',originalLang===currentLanguage?order.district:'');
             updateCommuneOptions(document.getElementById('district').value);
-            const communeIndex=(DATA[originalLang].communes[order.district]||[]).indexOf(order.commune);
-            value('commune',communeIndex>=0?DATA[currentLanguage].communes[document.getElementById('district').value]?.[communeIndex]:order.commune);
+            value('commune',originalLang===currentLanguage?order.commune:'');
             value('time_slot',order.fulfillment_time);
             syncFocusJuiceFromPackage();handleSubscriberTypeChange();toggleMethodFields();refreshFriendlyLanguage();
         };
