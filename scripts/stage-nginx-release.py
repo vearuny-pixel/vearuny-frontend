@@ -7,6 +7,8 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import shutil
+import subprocess
+import re
 import sys
 import tarfile
 
@@ -108,8 +110,32 @@ def main(argv=None):
     parser.add_argument('--archive', required=True)
     parser.add_argument('--temporary', required=True)
     parser.add_argument('--destination', required=True)
-    parser.add_argument('--manifest')
+    parser.add_argument('--manifest', required=True, help='reviewed site file manifest')
+    parser.add_argument('--api-candidate', required=True)
+    parser.add_argument('--frontend-candidate', required=True)
+    parser.add_argument('--release-manifest', required=True)
+    parser.add_argument('--observed', required=True)
     args = parser.parse_args(argv)
+    api = Path(args.api_candidate).resolve(strict=True)
+    frontend = Path(args.frontend_candidate).resolve(strict=True)
+    observed = json.loads(Path(args.observed).read_text())
+    require(Path(observed.get('repository', '')).resolve() == api, 'API candidate mismatch')
+    require(Path(observed.get('frontendCandidate', '')).resolve() == frontend / 'site', 'Frontend candidate mismatch')
+    commit = observed.get('frontendCommit', '')
+    require(bool(re.fullmatch('[0-9a-f]{40}', commit)), 'Frontend commit is required')
+    def git(*values):
+        return subprocess.check_output(['git', '-C', str(frontend), *values], text=True).strip()
+    require(git('rev-parse', 'HEAD') == commit, 'Frontend commit mismatch')
+    require(not git('status', '--porcelain=v1', '--untracked-files=all'), 'Dirty frontend candidate')
+    nginx_site = Path(observed.get('nginxCandidate', '')).resolve(strict=True)
+    require(nginx_site.name == 'site', 'Nginx candidate must be a site directory')
+    # Both the verified candidate and the archive must match this manifest.
+    audit_tree(nginx_site.parent, args.manifest)
+    gate = api / 'scripts/release/contract-gate.js'
+    provenance = api / 'scripts/release/provenance.js'
+    require(gate.is_file() and provenance.is_file(), 'Reviewed release tools missing')
+    subprocess.check_output(['node', str(gate), str(api), str(frontend)], text=True)
+    subprocess.check_output(['node', str(provenance), 'verify', str(Path(args.release_manifest).resolve()), str(Path(args.observed).resolve())], text=True)
     stage_archive(args.archive, args.temporary, args.destination, args.manifest)
     print(f'Release staged and audited at {args.destination}')
 
@@ -117,5 +143,5 @@ def main(argv=None):
 if __name__ == '__main__':
     try:
         main()
-    except (OSError, ValueError, tarfile.TarError) as error:
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError, tarfile.TarError) as error:
         sys.exit(f'NGINX RELEASE REFUSED: {error}')
