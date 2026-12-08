@@ -131,3 +131,16 @@ test('unsupported API locations map to clear bilingual errors without exposing s
  p.w.eval("setLanguage('kh')");assert.match(p.w.eval("customerError({status:400,message:'Unsupported delivery commune for district'})"),/សង្កាត់/);
  }finally{p.dom.window.close()}
 });
+
+test('delivery and contact controls retain accessible labels in both languages',async()=>{
+ const p=await page();try{
+  for(const language of ['en','kh']) {
+   p.w.eval(`setLanguage('${language}')`);
+   for(const id of ['district','commune','address']) {
+    const label=[...p.w.document.querySelectorAll('label')].find(el=>el.htmlFor===id);
+    assert.ok(label?.textContent.trim(),`${language}: ${id} has a visible label`);
+   }
+   for(const id of ['customer_name','phone'])assert.ok(p.get(id).getAttribute('aria-label')?.trim(),`${language}: ${id} has an accessible label`);
+  }
+ }finally{p.dom.window.close()}
+});
